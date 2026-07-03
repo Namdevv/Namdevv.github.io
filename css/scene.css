@@ -42,7 +42,13 @@ html.intro-lock body { overflow: hidden; height: 100%; }
   transition: opacity 0.5s var(--ease);
   z-index: 3;
 }
-.intro__loader.hidden { opacity: 0; pointer-events: none; }
+.intro__loader.hidden {
+  opacity: 0;
+  pointer-events: none;
+  /* Fully remove from rendering after fade so it can't cause flicker */
+  transition: opacity 0.5s var(--ease), visibility 0.5s var(--ease);
+  visibility: hidden;
+}
 .intro__spinner {
   width: 46px; height: 46px;
   border-radius: 50%;
