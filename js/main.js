@@ -103,11 +103,25 @@
 
   /* ---- Nav: shrink on scroll ---- */
   var nav = document.getElementById("nav");
+  var navScrolled = false;
+  var scrollTicking = false;
   function onScroll() {
-    if (window.scrollY > 24) nav.classList.add("scrolled");
-    else nav.classList.remove("scrolled");
+    if (!nav) return;
+    var next = window.scrollY > 24;
+    if (next !== navScrolled) {
+      navScrolled = next;
+      nav.classList.toggle("scrolled", next);
+    }
   }
-  window.addEventListener("scroll", onScroll, { passive: true });
+  function scheduleScrollWork() {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(function () {
+      onScroll();
+      scrollTicking = false;
+    });
+  }
+  window.addEventListener("scroll", scheduleScrollWork, { passive: true });
   onScroll();
 
   /* ---- Mobile menu ---- */

@@ -49,17 +49,20 @@ strong { color: var(--text); font-weight: 600; }
     linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  /* Isolate to own layer — prevents scroll-triggered repaint of this element */
+  will-change: transform;
+  transform: translateZ(0);
 }
 .bg-glow {
   position: fixed; z-index: -1; border-radius: 50%;
-  filter: blur(120px); opacity: 0.32; pointer-events: none;
+  filter: blur(90px); opacity: 0.24; pointer-events: none;
+  contain: paint;
+  isolation: isolate;
 }
 .glow-1 { width: 540px; height: 540px; top: -180px; left: -120px;
-  background: var(--accent); animation: float1 16s var(--ease) infinite alternate; }
+  background: var(--accent); transform: translate3d(56px, 32px, 0) scale(1.08); }
 .glow-2 { width: 480px; height: 480px; top: 20%; right: -160px;
-  background: var(--accent-2); animation: float2 18s var(--ease) infinite alternate; }
-@keyframes float1 { to { transform: translate(120px, 80px) scale(1.15); } }
-@keyframes float2 { to { transform: translate(-100px, 120px) scale(1.1); } }
+  background: var(--accent-2); transform: translate3d(-48px, 54px, 0) scale(1.05); }
 
 /* ---------- Section layout helpers ---------- */
 .section { max-width: var(--maxw); margin: 0 auto; padding: clamp(80px, 12vh, 140px) clamp(20px, 5vw, 40px); }
@@ -69,12 +72,11 @@ strong { color: var(--text); font-weight: 600; }
 
 /* ---------- Utilities ---------- */
 .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,0.6); animation: pulse 2s infinite; }
-@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 4px rgba(52,211,153,0.14); }
 
 /* ---------- Footer ---------- */
 .footer { text-align: center; padding: 40px 20px; color: var(--text-mute); font-size: 0.86rem; border-top: 1px solid var(--border); }
 
 /* ---------- Reveal animation ---------- */
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
-.reveal.in { opacity: 1; transform: none; }
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s var(--ease), transform .7s var(--ease); will-change: opacity, transform; }
+.reveal.in { opacity: 1; transform: translateY(0); will-change: auto; }

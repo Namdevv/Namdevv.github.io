@@ -40,6 +40,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
   const targets = [];              // raycast targets (terminal + monitor meshes)
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   const clock = { last: 0 };
+  // Throttle screen texture updates — only redraw when something actually changes
+  let lastShownChars = -1, lastCursorOn = null;
 
   // Camera framing (filled once the model is measured)
   const baseCam = new THREE.Vector3(-0.24, 5.26, 9.52);
@@ -312,6 +314,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     if (screenTex) screenTex.needsUpdate = true;
   }
 
+  function drawScreenIfChanged(shownChars, cursorOn) {
+    if (shownChars === lastShownChars && cursorOn === lastCursorOn) return;
+    lastShownChars = shownChars;
+    lastCursorOn = cursorOn;
+    drawScreen(shownChars, cursorOn);
+  }
+
   /* ----------------------------------------------------------
      Scene scaffold
      ---------------------------------------------------------- */
@@ -332,7 +341,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     const key = new THREE.DirectionalLight(0xcfe3ff, 1.4);
     key.position.set(-5, 8, 5);
     key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.near = 1; key.shadow.camera.far = 30;
     key.shadow.camera.left = -8; key.shadow.camera.right = 8;
     key.shadow.camera.top = 8; key.shadow.camera.bottom = -8;
@@ -591,11 +600,18 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     root.classList.remove("intro-lock");
     intro.classList.add("intro--gone");
     if (replay) requestAnimationFrame(function () { replay.classList.add("show"); });
-    setTimeout(function () { cancelAnimationFrame(raf); raf = 0; }, 950);
+    // Stop the render loop as soon as the portfolio unlocks. Keeping WebGL
+    // alive during the first scroll makes the profile reveal feel sluggish.
+    cancelAnimationFrame(raf); raf = 0;
+    if (renderer) renderer.render(scene, camera);
+    setTimeout(function () {
+      if (canvas) canvas.style.display = "none";
+    }, 1000);
   }
 
   function reopen() {
     if (!renderer || !modelReady) return;
+    if (canvas) canvas.style.display = "block";
     entered = false; entering = false; enterT = 0; typingStart = 0; started = 0;
     resetCameraToDefault();
     if (controls) {
@@ -618,15 +634,24 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     const aspect = w / h;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
-    renderer.setSize(w, h, false);
-    camera.aspect = aspect;
-    camera.fov = aspect < 0.65 ? 56 : aspect < 1 ? 48 : 42;
-    camera.updateProjectionMatrix();
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.setSize(w, h, false);
+    }
+    if (camera) {
+      camera.aspect = aspect;
+      camera.fov = aspect < 0.65 ? 56 : aspect < 1 ? 48 : 42;
+      camera.updateProjectionMatrix();
+    }
     // Portrait screens need a wider, higher frame so the desk and terminal
     // stay composed instead of being cropped by the narrow viewport.
-    camera.__extra = aspect < 1 ? (1 - aspect) * (baseCam.z * 1.45) : 0;
-    camera.__lift = aspect < 1 ? (1 - aspect) * 0.55 : 0;
+    // Store on a plain object so it is always defined before camera exists
+    resize.__extra = aspect < 1 ? (1 - aspect) * (baseCam.z * 1.45) : 0;
+    resize.__lift  = aspect < 1 ? (1 - aspect) * 0.55 : 0;
+    if (camera) {
+      camera.__extra = resize.__extra;
+      camera.__lift  = resize.__lift;
+    }
   }
 
   function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
@@ -639,7 +664,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     const t = (now - started) / 1000;
 
     const shown = Math.min(TOTAL_CHARS, Math.floor((now - typingStart) / 32));
-    drawScreen(shown, Math.floor(now / 480) % 2 === 0);
+    const cursorOn = Math.floor(now / 480) % 2 === 0;
+    drawScreenIfChanged(shown, cursorOn);
 
     hover += (hoverTarget - hover) * Math.min(1, dt * 10);
     if (terminal && terminal.userData.pulseScale) terminal.scale.setScalar(1 + hover * 0.015);
@@ -668,7 +694,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
      ---------------------------------------------------------- */
   function init() {
     try {
-      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+      renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+        stencil: false
+      });
     } catch (err) { bail(); return; }
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
@@ -678,7 +710,10 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
     buildScreenTexture();
     buildScene();
+    // camera must exist before resize so __extra/__lift land on it correctly
     resize();
+    camera.__extra = resize.__extra || 0;
+    camera.__lift  = resize.__lift  || 0;
     loadModel();
 
     // Khởi tạo OrbitControls
