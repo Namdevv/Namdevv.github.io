@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 (function () {
   "use strict";
@@ -30,6 +31,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
   const TARGET_WIDTH = 6.2;        // model is scaled so its width = this
 
   let renderer, scene, camera, screenTex, screenCanvas, screenCtx;
+  let controls; // Thêm biến controls
   let raf = 0, started = 0, typingStart = 0;
   let hover = 0, hoverTarget = 0;
   let entering = false, enterT = 0, entered = false;
@@ -40,8 +42,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
   const clock = { last: 0 };
 
   // Camera framing (filled once the model is measured)
-  const baseCam = new THREE.Vector3(0, 1.4, 6);
-  const lookAt = new THREE.Vector3(0, 1, 0);
+  const baseCam = new THREE.Vector3(-0.24, 5.26, 9.52);
+  const lookAt = new THREE.Vector3(0.05, 1.75, -0.35);
   const enterTarget = new THREE.Vector3(0, 1, 1);
   const lookTarget = new THREE.Vector3(0, 1, 0);
   const enterStart = new THREE.Vector3();
@@ -62,6 +64,17 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
     { t: "launching interface", c: "#f472b6" },
   ];
   const TOTAL_CHARS = LINES.reduce((n, l) => n + l.t.length, 0);
+  const WOW_LINES = [
+    { t: "nam@portfolio:~$ boot --ai", c: "#22d3ee" },
+    { t: "Tran Bac Nam | AI Architect", c: "#e7e9ee" },
+    { t: "", c: "#000" },
+    { t: "stack: LLM | RAG | Agents | MLOps", c: "#a78bfa" },
+    { t: "index synced | latency locked", c: "#7dd3fc" },
+    { t: "", c: "#000" },
+    { t: "./enter_portfolio --ready", c: "#f472b6" },
+    { t: "status: deep dive ready", c: "#34d399" },
+  ];
+  const WOW_TOTAL_CHARS = WOW_LINES.reduce((n, l) => n + l.t.length, 0);
 
   function buildScreenTexture() {
     screenCanvas = document.createElement("canvas");
@@ -74,7 +87,189 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
     drawScreen(0, true);
   }
 
+  function roundedRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawPanel(ctx, x, y, w, h, stroke, fill) {
+    roundedRect(ctx, x, y, w, h, 18);
+    ctx.fillStyle = fill || "rgba(5, 10, 22, 0.72)";
+    ctx.fill();
+    ctx.strokeStyle = stroke || "rgba(34, 211, 238, 0.28)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function drawWowScreen(shownChars, cursorOn) {
+    const ctx = screenCtx, W = screenCanvas.width, H = screenCanvas.height;
+    const t = performance.now() / 1000;
+    const progress = Math.min(1, shownChars / Math.max(TOTAL_CHARS, 1));
+    const wowChars = Math.floor(progress * WOW_TOTAL_CHARS);
+
+    ctx.fillStyle = "#030712";
+    ctx.fillRect(0, 0, W, H);
+
+    const g = ctx.createRadialGradient(W * 0.45, H * 0.28, 40, W * 0.48, H * 0.48, W * 0.72);
+    g.addColorStop(0, "rgba(34,211,238,0.22)");
+    g.addColorStop(0.45, "rgba(124,58,237,0.10)");
+    g.addColorStop(1, "rgba(3,7,18,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.strokeStyle = "#164e63";
+    ctx.lineWidth = 1;
+    for (let x = -80 + (t * 18) % 80; x < W; x += 80) {
+      ctx.beginPath(); ctx.moveTo(x, 76); ctx.lineTo(x + 180, H); ctx.stroke();
+    }
+    for (let y = 92; y < H; y += 48) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.fillStyle = "rgba(0,0,0,0.14)";
+    for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1.5);
+
+    const topGrad = ctx.createLinearGradient(0, 0, W, 0);
+    topGrad.addColorStop(0, "rgba(14, 165, 233, 0.18)");
+    topGrad.addColorStop(0.45, "rgba(15, 23, 42, 0.96)");
+    topGrad.addColorStop(1, "rgba(217, 70, 239, 0.18)");
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(0, 0, W, 76);
+
+    const dots = ["#ff5f56", "#ffbd2e", "#27c93f"];
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.arc(46 + i * 34, 37, 9, 0, Math.PI * 2);
+      ctx.fillStyle = dots[i]; ctx.fill();
+    }
+
+    ctx.font = "700 23px 'JetBrains Mono', monospace";
+    ctx.fillStyle = "#e0f2fe"; ctx.textAlign = "center";
+    ctx.fillText("NAMDEVV // AI COMMAND CENTER", W / 2, 45);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#22d3ee";
+    ctx.fillText("LIVE", W - 56, 45);
+    ctx.textAlign = "left";
+
+    drawPanel(ctx, 42, 104, 574, 384, "rgba(34, 211, 238, 0.34)", "rgba(2, 6, 23, 0.72)");
+    drawPanel(ctx, 660, 104, 322, 384, "rgba(244, 114, 182, 0.32)", "rgba(10, 5, 24, 0.68)");
+    drawPanel(ctx, 42, 516, 940, 82, "rgba(52, 211, 153, 0.28)", "rgba(2, 8, 23, 0.78)");
+
+    ctx.font = "700 18px 'JetBrains Mono', monospace";
+    ctx.fillStyle = "#22d3ee";
+    ctx.fillText("TERMINAL STREAM", 70, 138);
+    ctx.fillStyle = "#f472b6";
+    ctx.fillText("MODEL TELEMETRY", 688, 138);
+
+    ctx.save();
+    roundedRect(ctx, 58, 152, 536, 316, 12);
+    ctx.clip();
+    ctx.font = "600 21px 'JetBrains Mono', monospace";
+    let remaining = wowChars, y = 184;
+    const lh = 40;
+    let cx = 70, cy = y;
+    for (let i = 0; i < WOW_LINES.length; i++) {
+      const line = WOW_LINES[i], len = line.t.length;
+      let txt;
+      if (remaining >= len) { txt = line.t; remaining -= len; }
+      else { txt = line.t.slice(0, Math.max(0, remaining)); remaining = -1; }
+      ctx.fillStyle = line.c;
+      if (txt) ctx.fillText(txt, 70, y);
+      cx = 70 + ctx.measureText(txt).width + 4; cy = y;
+      y += lh;
+      if (remaining < 0) break;
+    }
+    if (cursorOn) {
+      ctx.shadowColor = "#22d3ee";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#22d3ee";
+      ctx.fillRect(Math.min(cx, 582), cy - 22, 12, 26);
+      ctx.shadowBlur = 0;
+    }
+    ctx.restore();
+
+    const bars = [
+      ["RAG", 0.88, "#22d3ee"],
+      ["LLM", 0.94, "#a78bfa"],
+      ["AGENT", 0.78, "#f472b6"],
+      ["MLOPS", 0.83, "#34d399"],
+    ];
+    ctx.font = "700 18px 'JetBrains Mono', monospace";
+    for (let i = 0; i < bars.length; i++) {
+      const bx = 688, by = 176 + i * 58, bw = 218, bh = 12;
+      const active = Math.min(bars[i][1], progress + i * 0.08);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillText(bars[i][0], bx, by);
+      roundedRect(ctx, bx, by + 18, bw, bh, 6);
+      ctx.fillStyle = "rgba(148, 163, 184, 0.18)";
+      ctx.fill();
+      roundedRect(ctx, bx, by + 18, bw * active, bh, 6);
+      ctx.shadowColor = bars[i][2];
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = bars[i][2];
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(Math.round(active * 100) + "%", bx + 236, by + 28);
+    }
+
+    ctx.font = "600 16px 'JetBrains Mono', monospace";
+    const chips = ["VECTOR OK", "GPU HOT", "API READY", "CI GREEN"];
+    for (let i = 0; i < chips.length; i++) {
+      const x = 688 + (i % 2) * 138, y2 = 420 + Math.floor(i / 2) * 42;
+      roundedRect(ctx, x, y2, 116, 28, 14);
+      ctx.fillStyle = i === 1 ? "rgba(244, 114, 182, 0.16)" : "rgba(34, 211, 238, 0.14)";
+      ctx.fill();
+      ctx.strokeStyle = i === 1 ? "rgba(244, 114, 182, 0.45)" : "rgba(34, 211, 238, 0.42)";
+      ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText(chips[i], x + 13, y2 + 19);
+    }
+
+    const nodes = [
+      ["DATA", 92], ["EMBED", 250], ["RETRIEVE", 430],
+      ["REASON", 620], ["DEPLOY", 808]
+    ];
+    ctx.strokeStyle = "rgba(34, 211, 238, 0.30)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(112, 558); ctx.lineTo(898, 558); ctx.stroke();
+    for (let i = 0; i < nodes.length; i++) {
+      const pulse = 0.5 + Math.sin(t * 3 + i) * 0.5;
+      ctx.shadowColor = i < progress * nodes.length ? "#22d3ee" : "#64748b";
+      ctx.shadowBlur = 12 + pulse * 12;
+      ctx.fillStyle = i < progress * nodes.length ? "#22d3ee" : "#1e293b";
+      ctx.beginPath(); ctx.arc(nodes[i][1], 558, 13 + pulse * 2, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.font = "700 16px 'JetBrains Mono', monospace";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillText(nodes[i][0], nodes[i][1] - 28, 588);
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 18; i++) {
+      const x = 70 + ((i * 73 + t * 34) % 540);
+      const y3 = 122 + ((i * 41 + t * 19) % 330);
+      ctx.fillStyle = i % 3 === 0 ? "rgba(244,114,182,0.28)" : "rgba(34,211,238,0.22)";
+      ctx.fillRect(x, y3, 2, 18);
+    }
+    ctx.restore();
+
+    if (screenTex) screenTex.needsUpdate = true;
+  }
+
   function drawScreen(shownChars, cursorOn) {
+    drawWowScreen(shownChars, cursorOn);
+    return;
+
     const ctx = screenCtx, W = screenCanvas.width, H = screenCanvas.height;
     ctx.fillStyle = "#060912";
     ctx.fillRect(0, 0, W, H);
@@ -232,6 +427,21 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
     return panels[0] || null;
   }
 
+  function resetCameraToDefault() {
+    const aspect = window.innerWidth / window.innerHeight;
+    const extra = aspect < 1 ? (1 - aspect) * (baseCam.z * 1.45) : 0;
+    const lift = aspect < 1 ? (1 - aspect) * 0.55 : 0;
+
+    camera.position.set(baseCam.x, baseCam.y + lift, baseCam.z + extra);
+    const targetLook = new THREE.Vector3(lookAt.x, lookAt.y + lift * 0.45, lookAt.z);
+    camera.lookAt(targetLook);
+
+    if (controls) {
+      controls.target.copy(targetLook);
+      controls.update();
+    }
+  }
+
   /* ----------------------------------------------------------
      Load + place the desk model
      ---------------------------------------------------------- */
@@ -331,11 +541,10 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
         glow.position.copy(termPos).addScaledVector(termNormal, 0.4);
         scene.add(glow);
 
-        // 5) Frame the camera in a 3/4 view of the left monitor
-        baseCam.set(termX + 0.37, termY + 0.12, termZ + 3.05);
-        lookAt.set(termX + 0.07, termY - 0.06, termZ - 0.20);
-        camera.position.copy(baseCam);
-        camera.lookAt(lookAt);
+        // 5) Zoom out to frame the entire desk setup centered
+        baseCam.set(-0.24, 5.26, 9.52);
+        lookAt.set(0.05, 1.75, -0.35);
+        resetCameraToDefault();
 
         // Enter = dive toward the terminal
         enterTarget.copy(termPos).addScaledVector(termNormal, 0.5);
@@ -388,7 +597,10 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
   function reopen() {
     if (!renderer || !modelReady) return;
     entered = false; entering = false; enterT = 0; typingStart = 0; started = 0;
-    camera.position.copy(baseCam); camera.lookAt(lookAt);
+    resetCameraToDefault();
+    if (controls) {
+      controls.enabled = true;
+    }
     root.classList.add("intro-lock");
     intro.classList.remove("intro--gone");
     intro.style.cursor = "grab";
@@ -435,15 +647,9 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
     const extra = camera.__extra || 0;
     const lift = camera.__lift || 0;
     if (!entering && !entered) {
-      pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3);
-      pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 3);
-      const bob = reduceMotion ? 0 : Math.sin(t * 0.6) * 0.05;
-      camera.position.x = baseCam.x + pointer.x * 0.9;
-      camera.position.y = baseCam.y + lift + pointer.y * 0.4 + bob;
-      camera.position.z = baseCam.z + extra - Math.abs(pointer.x) * 0.15;
-      tmpLook.set(lookAt.x, lookAt.y + lift * 0.45, lookAt.z);
-      camera.lookAt(tmpLook);
+      if (controls) controls.update(); // Cập nhật OrbitControls
     } else if (entering) {
+      if (controls) controls.enabled = false; // Tắt controls khi lao vào trong
       enterT = Math.min(1, enterT + dt / 1.5);
       const e = easeInOut(enterT);
       if (enterT <= dt + 0.0001) { enterStart.copy(camera.position); lookFrom.copy(lookAt); }
@@ -454,6 +660,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
     }
 
     renderer.render(scene, camera);
+
   }
 
   /* ----------------------------------------------------------
@@ -473,6 +680,14 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
     buildScene();
     resize();
     loadModel();
+
+    // Khởi tạo OrbitControls
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.maxDistance = 15; // Giới hạn zoom xa
+    controls.minDistance = 1.5;  // Giới hạn zoom gần
+
     raf = requestAnimationFrame(loop);
 
     window.addEventListener("resize", resize);
@@ -482,8 +697,13 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
       updateHover(e.clientX, e.clientY);
     }, { passive: true });
 
-    canvas.addEventListener("pointerdown", function (e) {
-      if (entering || entered || !modelReady) return;
+    // Đổi pointerdown thành click để người dùng có thể kéo chuột (drag) để xoay 
+    // mà không bị dính sự kiện dive in (bắt đầu vào trang)
+    let isDragging = false;
+    canvas.addEventListener("pointerdown", () => { isDragging = false; });
+    canvas.addEventListener("pointermove", () => { isDragging = true; });
+    canvas.addEventListener("pointerup", function (e) {
+      if (entering || entered || !modelReady || isDragging) return;
       const r = canvas.getBoundingClientRect();
       ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1;
       ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
@@ -491,8 +711,9 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
       if (raycaster.intersectObjects(targets, false).length) beginEnter();
     });
 
-    intro.addEventListener("wheel", function (e) { e.preventDefault(); beginEnter(); }, { passive: false });
-    intro.addEventListener("touchmove", function (e) { e.preventDefault(); beginEnter(); }, { passive: false });
+    // Tạm thời tắt tự động dive in khi cuộn chuột và lướt cảm ứng để OrbitControls có thể hoạt động (zoom to / thu nhỏ)
+    // intro.addEventListener("wheel", function (e) { e.preventDefault(); beginEnter(); }, { passive: false });
+    // intro.addEventListener("touchmove", function (e) { e.preventDefault(); beginEnter(); }, { passive: false });
     window.addEventListener("keydown", function (e) {
       if (entered || entering) return;
       if (e.key === "Enter" || e.key === " " || e.key === "Escape" || e.key === "ArrowDown") beginEnter();
