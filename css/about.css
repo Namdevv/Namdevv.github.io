@@ -11,7 +11,29 @@
 .about__facts span { color: var(--text-mute); min-width: 92px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; }
 
 /* Code card */
-.codecard { border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, var(--surface), var(--bg-soft)); box-shadow: 0 30px 60px -30px rgba(0,0,0,0.8); position: sticky; top: 100px; }
+.codecard {
+  border: 1px solid rgba(34, 211, 238, 0.14);
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    linear-gradient(160deg, rgba(17, 19, 28, 0.86), rgba(11, 13, 20, 0.80)),
+    radial-gradient(circle at 80% 10%, rgba(34, 211, 238, 0.16), transparent 34%);
+  box-shadow:
+    0 30px 60px -30px rgba(0,0,0,0.8),
+    0 0 70px -44px rgba(34, 211, 238, 0.85);
+  position: sticky;
+  top: 100px;
+  backdrop-filter: blur(12px);
+}
+.codecard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(110deg, transparent 0 42%, rgba(34, 211, 238, 0.10) 48%, transparent 54% 100%);
+  transform: translateX(calc(-52% + var(--profile-scroll, 0) * 160%));
+  pointer-events: none;
+}
 .codecard__bar { display: flex; align-items: center; gap: 7px; padding: 13px 16px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02); }
 .codecard__bar span { width: 11px; height: 11px; border-radius: 50%; background: #2a2e3c; }
 .codecard__bar span:nth-child(1) { background: #ff5f57; }

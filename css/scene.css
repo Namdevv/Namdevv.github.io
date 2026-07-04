@@ -23,6 +23,14 @@ html.intro-lock body { overflow: hidden; height: 100%; }
   opacity: 0;
   pointer-events: none;
 }
+.intro--gone * {
+  pointer-events: none !important;
+}
+.intro--gone .intro__brand,
+.intro--gone .intro__ui,
+.intro--gone .intro__skip {
+  opacity: 0;
+}
 
 .intro__canvas {
   position: absolute;
