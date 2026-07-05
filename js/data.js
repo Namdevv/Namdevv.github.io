@@ -71,5 +71,18 @@ var EXPERIENCE = [
       "🏆 2nd Prize, university-level Scientific Research competition."
     ],
     images: []
+  },
+  {
+    role: "Teaching Assistant",
+    org: "FPT University x Microsoft",
+    date: "Extracurricular Program",
+    product: "Digital Skills for Thu Duc Officers",
+    tags: ["Microsoft Office", "Digital Transformation", "Training Support"],
+    points: [
+      "Supported an FPTU and Microsoft community training program that helped Thu Duc officers apply Microsoft Office in daily public-sector work.",
+      "Guided participants through practical office workflows, answered hands-on questions, and helped them use digital tools more confidently during class activities.",
+      "Contributed to the program's goal of bringing technology into everyday work and encouraging process digitization across routine administrative tasks."
+    ],
+    images: []
   }
 ];
