@@ -20,16 +20,22 @@
   var list = document.getElementById("experience-list");
   if (list) {
     list.innerHTML = EXPERIENCE.map(function (x, i) {
+      var current = /present/i.test(x.date || "");
+      var tags = (x.tags || []).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
       return (
-        '<article class="tl reveal">' +
+        '<article class="tl reveal' + (current ? " tl--current" : "") + '">' +
           '<div class="tl__dot"></div>' +
           '<button class="tl__body tl__body--btn" data-i="' + i + '" type="button">' +
+            '<span class="tl__num" aria-hidden="true">' + (i < 9 ? "0" : "") + (i + 1) + "</span>" +
             '<div class="tl__head">' +
               "<h3>" + esc(x.role) + "</h3>" +
-              '<span class="tl__date">' + esc(x.date) + "</span>" +
+              '<span class="tl__date">' +
+                (current ? '<span class="tl__live" aria-hidden="true"></span>' : "") +
+                esc(x.date) + "</span>" +
             "</div>" +
             '<p class="tl__org">' + esc(x.org) +
               (x.product ? " · <em>" + esc(x.product) + "</em>" : "") + "</p>" +
+            (tags ? '<div class="tl__tags">' + tags + "</div>" : "") +
             '<span class="tl__more">View details <span aria-hidden="true">→</span></span>' +
           "</button>" +
         "</article>"
@@ -202,8 +208,8 @@
     runCounters();
   }
 
-  /* ---- Project card spotlight ---- */
-  document.querySelectorAll(".project").forEach(function (card) {
+  /* ---- Card spotlight (projects + experience) ---- */
+  document.querySelectorAll(".project, .tl__body").forEach(function (card) {
     card.addEventListener("pointermove", function (e) {
       var r = card.getBoundingClientRect();
       card.style.setProperty("--mx", (e.clientX - r.left) + "px");
