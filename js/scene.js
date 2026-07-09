@@ -42,6 +42,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
   const clock = { last: 0 };
   // Throttle screen texture updates — only redraw when something actually changes
   let lastShownChars = -1, lastCursorOn = null;
+  // The screen canvas draw (heavy shadowBlur/gradients) is the expensive part.
+  // Cap it to ~30fps while the 3D scene keeps rendering every frame, so the
+  // camera stays buttery but the GPU isn't repainting the texture 200×/sec.
+  const CANVAS_INTERVAL = 1000 / 30;
+  let lastCanvasDraw = 0;
 
   // Camera framing (filled once the model is measured)
   const baseCam = new THREE.Vector3(-0.24, 5.26, 9.52);
@@ -264,8 +269,6 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
       ctx.fillRect(x, y3, 2, 18);
     }
     ctx.restore();
-
-    if (screenTex) screenTex.needsUpdate = true;
   }
 
   function drawScreen(shownChars, cursorOn) {
@@ -319,6 +322,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     lastShownChars = shownChars;
     lastCursorOn = cursorOn;
     drawScreen(shownChars, cursorOn);
+    if (screenTex) screenTex.needsUpdate = true;
   }
 
   /* ----------------------------------------------------------
@@ -613,6 +617,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     if (!renderer || !modelReady) return;
     if (canvas) canvas.style.display = "block";
     entered = false; entering = false; enterT = 0; typingStart = 0; started = 0;
+    lastCanvasDraw = 0; lastShownChars = -1;
     resetCameraToDefault();
     if (controls) {
       controls.enabled = true;
@@ -665,7 +670,16 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
     const shown = Math.min(TOTAL_CHARS, Math.floor((now - typingStart) / 32));
     const cursorOn = Math.floor(now / 480) % 2 === 0;
-    drawScreenIfChanged(shown, cursorOn);
+
+    // Redraw the screen texture at ~30fps (or immediately when a new char types,
+    // so typing stays crisp). Animations keep flowing without hammering the GPU.
+    if (now - lastCanvasDraw >= CANVAS_INTERVAL || shown !== lastShownChars) {
+      lastCanvasDraw = now;
+      lastShownChars = shown;
+      lastCursorOn = cursorOn;
+      drawScreen(shown, cursorOn);
+      if (screenTex) screenTex.needsUpdate = true;
+    }
 
     hover += (hoverTarget - hover) * Math.min(1, dt * 10);
     if (terminal && terminal.userData.pulseScale) terminal.scale.setScalar(1 + hover * 0.015);
@@ -673,9 +687,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     const extra = camera.__extra || 0;
     const lift = camera.__lift || 0;
     if (!entering && !entered) {
-      if (controls) controls.update(); // Cập nhật OrbitControls
+      if (controls) controls.update();
     } else if (entering) {
-      if (controls) controls.enabled = false; // Tắt controls khi lao vào trong
+      if (controls) controls.enabled = false;
       enterT = Math.min(1, enterT + dt / 1.5);
       const e = easeInOut(enterT);
       if (enterT <= dt + 0.0001) { enterStart.copy(camera.position); lookFrom.copy(lookAt); }
