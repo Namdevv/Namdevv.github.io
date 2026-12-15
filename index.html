@@ -1,396 +1,180 @@
 <!DOCTYPE html>
-<html lang="en" class="intro-lock">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Nam Tran (Tran Bac Nam) — AI Engineer & Architect specializing in LLM, vLLM, RAG, agentic AI and MLOps, with a strong data & business-analysis foundation." />
-  <meta name="author" content="Nam Tran" />
-
-  <!-- Open Graph / social preview -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Nam Tran | AI Engineer &amp; Architect</title>
+  <meta name="description" content="Nam Tran (Tran Bac Nam), AI Engineer and Architect in Ho Chi Minh City. LLM serving with vLLM, retrieval, multi-agent systems and production computer vision." />
+  <meta name="author" content="Tran Bac Nam" />
+  <meta name="theme-color" content="#0b1220" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Nam Tran — AI Engineer & Architect" />
-  <meta property="og:description" content="Building production-grade AI systems — LLM, vLLM, RAG, agentic AI, MLOps." />
+  <meta property="og:title" content="Nam Tran | AI Engineer & Architect" />
+  <meta property="og:description" content="I design and ship production AI: LLM serving, retrieval and multi-agent systems." />
   <meta property="og:url" content="https://namdevv.github.io" />
-
-  <title>Nam Tran — AI Engineer & Architect</title>
-
+  <meta property="og:image" content="https://namdevv.github.io/assets/og.jpg" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230b1220'/><text x='50' y='54' font-family='Arial,sans-serif' font-size='50' font-weight='700' fill='%23e2b66f' text-anchor='middle' dominant-baseline='central'>NT</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-  <!-- Styles — split per section under css/ (responsive.css must load last) -->
-  <link rel="stylesheet" href="css/scene.css?v=20260704-mobile-1" />
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="css/nav.css" />
-  <link rel="stylesheet" href="css/buttons.css" />
-  <link rel="stylesheet" href="css/hero.css" />
-  <link rel="stylesheet" href="css/about.css" />
-  <link rel="stylesheet" href="css/skills.css" />
-  <link rel="stylesheet" href="css/projects.css" />
-  <link rel="stylesheet" href="css/modal.css" />
-  <link rel="stylesheet" href="css/experience.css" />
-  <link rel="stylesheet" href="css/education.css" />
-  <link rel="stylesheet" href="css/contact.css" />
-  <link rel="stylesheet" href="css/responsive.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2305060a'/><text x='50' y='50' font-family='Space Grotesk,Inter,sans-serif' font-size='52' font-weight='700' fill='%2322d3ee' text-anchor='middle' dominant-baseline='central'>NT</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/layers/s1-scene-3840.webp" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- ===== 3D intro scene (Three.js) ===== -->
-  <div class="intro" id="intro" aria-label="Interactive 3D intro">
-    <canvas class="intro__canvas" id="intro-canvas"></canvas>
-    <div class="intro__loader" id="intro-loader">
-      <span class="intro__spinner"></span>
-      <span class="intro__loading-text">booting workspace</span>
-    </div>
-    <a href="#home" class="intro__brand" id="intro-brand">
-      <span class="intro__brand-mark">NT</span> Nam Tran
-    </a>
-    <div class="intro__ui" id="intro-ui">
-      <p class="intro__hint">Click the <b>screen</b> · scroll · or press <b>Enter</b></p>
-      <button class="intro__enter" id="intro-enter" type="button">Enter portfolio →</button>
-    </div>
-    <button class="intro__skip" id="intro-skip" type="button">Skip ↓</button>
-  </div>
-  <button class="intro-replay" id="intro-replay" type="button" aria-label="Replay 3D intro">
-    ↻ <span class="label">3D scene</span>
-  </button>
+  <a class="skip" href="#beat-contact">Skip to contact</a>
 
-  <!-- Animated gradient background -->
-  <div class="bg-grid" aria-hidden="true"></div>
-  <div class="bg-glow glow-1" aria-hidden="true"></div>
-  <div class="bg-glow glow-2" aria-hidden="true"></div>
-  <canvas class="profile-canvas" id="profile-canvas" aria-hidden="true"></canvas>
-
-  <!-- Navigation -->
-  <header class="nav" id="nav">
-    <a href="#home" class="nav__logo">
-      <span class="nav__logo-mark">NT</span>
-      <span class="nav__logo-text">namtran</span>
-    </a>
-    <nav class="nav__links" aria-label="Primary">
-      <a href="#about">About</a>
-      <a href="#experience">Experience</a>
-      <a href="#skills">Skills</a>
-      <a href="#projects">Projects</a>
-      <a href="#education">Education</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <a href="#contact" class="btn btn--sm nav__cta">Let's talk</a>
-    <button class="nav__burger" id="burger" aria-label="Toggle menu" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
+  <!-- Corner header: hidden on the cover, revealed once scrolling starts -->
+  <header class="chrome" id="chrome" inert>
+    <a class="wordmark" href="#top" data-jump="0">Nam Tran</a>
+    <div class="chrome__actions">
+      <a class="btn btn--ghost" href="https://github.com/Namdevv" target="_blank" rel="noopener">GitHub</a>
+      <button class="btn btn--solid" type="button" data-open="contact-dialog">Get in touch</button>
+    </div>
   </header>
 
-  <main>
-    <!-- Hero -->
-    <section class="hero" id="home">
-      <div class="hero__grid">
-      <div class="hero__inner reveal">
-        <p class="hero__eyebrow">
-          <span class="status-dot"></span> Available for AI / ML opportunities
-        </p>
-        <h1 class="hero__title">
-          Hi, I'm <span class="grad-text">Nam Tran</span>.<br />
-          I build <span id="typed" class="typed"></span>
-        </h1>
-        <p class="hero__lead">
-          AI Engineer &amp; Architect who turns research into production — large
-          language models, <strong>vLLM</strong> serving, <strong>RAG</strong> and
-          <strong>agentic AI</strong>, backed by a solid <strong>data</strong> and
-          <strong>business-analysis</strong> foundation. I bring intelligence into
-          everyday life.
-        </p>
-        <div class="hero__actions">
-          <a href="#projects" class="btn btn--primary">View my work</a>
-          <a href="https://github.com/Namdevv" target="_blank" rel="noopener" class="btn btn--ghost">
-            GitHub <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-        <div class="hero__stats">
-          <div class="stat"><span class="stat__num" data-count="5">0</span><span class="stat__label">Roles &amp; activities</span></div>
-          <div class="stat"><span class="stat__num" data-count="90" data-suffix="%">0</span><span class="stat__label">Manual errors cut</span></div>
-          <div class="stat"><span class="stat__num" data-count="40" data-suffix="%">0</span><span class="stat__label">Faster operations</span></div>
-        </div>
+  <!-- Fixed 2.5D stage -->
+  <div class="stage" id="stage" aria-hidden="true">
+    <!-- Scene 1: cover -->
+    <div class="scene" data-scene="0">
+      <div class="frame">
+        <img class="plane plane--scene" src="assets/layers/s1-scene-3840.webp" alt="" />
+        <div class="cover-title-wrap"><p class="cover-title" data-qa-label="cover-title">Nam Tran</p></div>
+        <img class="plane plane--mid" src="assets/layers/s1-mid-3840.webp" data-ty="0.12" alt="" />
+        <img class="plane plane--near" src="assets/layers/s1-near-3840.webp" alt="" />
       </div>
-      <div class="hero__photo reveal">
-        <div class="hero__photo-ring">
-          <img src="assets/profile.png" alt="Tran Bac Nam — AI Engineer"
-               onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
-          <div class="hero__photo-fallback" style="display:none">NT</div>
-        </div>
-        <span class="hero__photo-badge"><span class="status-dot"></span> AI Engineer &amp; Architect</span>
+    </div>
+    <!-- Scene 2: about -->
+    <div class="scene" data-scene="1" data-mpan="0.27">
+      <div class="frame">
+        <img class="plane plane--scene" data-src="assets/layers/s2-scene-3840.webp" alt="" />
+        <img class="plane plane--mid" data-src="assets/layers/s2-mid-3840.webp" data-s="0.7" data-ty="0.02" style="transform-origin:100% 100%" alt="" />
+        <img class="plane plane--near" data-src="assets/layers/s2-lamp-3840.webp" data-s="0.6" data-tx="0.05" style="transform-origin:74% 0%" alt="" />
+        <img class="plane plane--near" data-src="assets/layers/s2-near-3840.webp" alt="" />
       </div>
+    </div>
+    <!-- Scene 3: experience -->
+    <div class="scene" data-scene="2" data-mpan="0.2">
+      <div class="frame">
+        <img class="plane plane--scene" data-src="assets/layers/s3-scene-3840.webp" alt="" />
+        <img class="plane plane--mid" data-src="assets/layers/s3-mid-3840.webp" data-s="0.72" data-tx="-0.03" style="transform-origin:100% 100%" alt="" />
       </div>
-      <a href="#about" class="hero__scroll" aria-label="Scroll down">
-        <span></span>
-      </a>
+    </div>
+    <!-- Scene 4: work -->
+    <div class="scene" data-scene="3" data-mpan="0.25">
+      <div class="frame">
+        <img class="plane plane--scene" data-src="assets/layers/s4-scene-3840.webp" alt="" />
+      </div>
+    </div>
+    <!-- Scene 5: skills -->
+    <div class="scene" data-scene="4" data-mpan="0.22">
+      <div class="frame">
+        <img class="plane plane--scene" data-src="assets/layers/s5-scene-3840.webp" alt="" />
+      </div>
+    </div>
+    <!-- Scene 6: contact -->
+    <div class="scene" data-scene="5">
+      <div class="frame">
+        <img class="plane plane--scene" data-src="assets/layers/s6-scene-3840.webp" alt="" />
+        <img class="plane plane--mid" data-src="assets/layers/s6-mid-3840.webp" alt="" />
+        <img class="plane plane--near" data-src="assets/layers/s6-near-3840.webp" alt="" />
+      </div>
+    </div>
+
+    <!-- Transition props (moving foreground that hides each scene swap) -->
+    <div class="wipe" data-wipe="slab"><div class="frame"><img class="plane" data-src="assets/layers/w-slab-3840.webp" alt="" /></div></div>
+    <div class="wipe" data-wipe="column"><div class="frame"><img class="plane" data-src="assets/layers/w-column-3840.webp" alt="" /></div></div>
+    <div class="wipe" data-wipe="door-left"><div class="frame"><img class="plane" data-src="assets/layers/w-door-left-3840.webp" alt="" /></div></div>
+    <div class="wipe" data-wipe="door-right"><div class="frame"><img class="plane" data-src="assets/layers/w-door-right-3840.webp" alt="" /></div></div>
+    <div class="wipe" data-wipe="girder"><div class="frame"><img class="plane" data-src="assets/layers/w-girder-3840.webp" alt="" /></div></div>
+
+    <div class="stage-loader" id="stage-loader"><span></span></div>
+  </div>
+
+  <!-- Copy: one beat per scene -->
+  <main class="copy" id="top">
+    <section class="beat beat--cover" id="beat-cover" aria-labelledby="cover-h">
+      <h1 id="cover-h" class="sr-only">Nam Tran, AI Engineer and Architect</h1>
+      <p class="cover-role">AI Engineer &amp; Architect</p>
+      <p class="cover-lead">I design and ship production AI: LLM serving, retrieval and multi-agent systems, built on solid data and clear requirements.</p>
     </section>
 
-    <!-- About -->
-    <section class="section" id="about">
-      <div class="section__head reveal">
-        <span class="section__index">01</span>
-        <h2 class="section__title">About me</h2>
-      </div>
-      <div class="about reveal">
-        <div class="about__text">
-          <p>
-            I'm <strong>Tran Bac Nam</strong> — an AI Engineer and Architect studying
-            Artificial Intelligence at <strong>FPT University, HCM</strong>. I love the
-            full arc of a model's life, from a messy notebook to a hardened service
-            answering real users.
-          </p>
-          <p>
-            My work sits where deep learning meets solid engineering and clear product
-            thinking. I design <strong>agentic AI</strong> systems, serve
-            <strong>LLMs</strong> with <strong>vLLM</strong>, ground them with
-            <strong>RAG</strong>, and translate fuzzy business needs into precise
-            software requirements — having cut manual errors by 90% and operations time
-            by 40% on real projects.
-          </p>
-          <p>
-            I'm equally at home with <strong>data</strong> (pipelines, Big Data,
-            dashboards) and <strong>business analysis</strong> (SRS, BPMN, UAT). I share
-            what I learn on
-            <a href="https://viblo.asia/u/namtran09" target="_blank" rel="noopener">Viblo</a>.
-          </p>
-          <ul class="about__facts">
-            <li><span>Role</span>AI Engineer &amp; Architect</li>
-            <li><span>Focus</span>LLM · RAG · Agentic AI</li>
-            <li><span>Also</span>Data &amp; Business Analysis</li>
-            <li><span>Based in</span>Ho Chi Minh City 🇻🇳</li>
-          </ul>
-        </div>
-        <aside class="about__card">
-          <div class="codecard">
-            <div class="codecard__bar">
-              <span></span><span></span><span></span>
-              <em>engineer.py</em>
-            </div>
-            <pre class="codecard__body"><code><span class="c-key">class</span> <span class="c-cls">AIEngineer</span>:
-    <span class="c-fn">def</span> <span class="c-fn2">__init__</span>(<span class="c-arg">self</span>):
-        <span class="c-arg">self</span>.name   = <span class="c-str">"Tran Bac Nam"</span>
-        <span class="c-arg">self</span>.role   = <span class="c-str">"AI Engineer"</span>
-        <span class="c-arg">self</span>.stack  = [<span class="c-str">"LLM"</span>, <span class="c-str">"vLLM"</span>,
-                       <span class="c-str">"RAG"</span>, <span class="c-str">"MLOps"</span>]
-        <span class="c-arg">self</span>.also   = [<span class="c-str">"Data"</span>, <span class="c-str">"BA"</span>]
-        <span class="c-arg">self</span>.mantra = (
-          <span class="c-str">"ship AI into real life"</span>
-        )
-
-    <span class="c-fn">def</span> <span class="c-fn2">build</span>(<span class="c-arg">self</span>, idea):
-        <span class="c-key">return</span> production(idea)</code></pre>
-          </div>
-        </aside>
-      </div>
+    <section class="beat beat--about" id="beat-about" aria-labelledby="about-h">
+      <img class="portrait" src="assets/profile.png" alt="Portrait of Tran Bac Nam" width="400" height="400" />
+      <h2 id="about-h">Research ideas, turned into working systems</h2>
+      <p>I'm Tran Bac Nam, an AI engineer and architect in Ho Chi Minh City. I take a fuzzy business need, write it up as a clear spec, then build the model, the serving stack and the workflow around it.</p>
+      <dl class="stats">
+        <div><dt>90%</dt><dd>fewer manual errors after automating test data aggregation</dd></div>
+        <div><dt>40%</dt><dd>faster operations on delivered projects</dd></div>
+        <div><dt>3B</dt><dd>model reaching about 70% of commercial LLM quality</dd></div>
+      </dl>
     </section>
 
-    <!-- Experience -->
-    <section class="section" id="experience">
-      <div class="section__head reveal">
-        <span class="section__index">02</span>
-        <h2 class="section__title">Experience</h2>
-      </div>
-      <!-- Entries are generated from the EXPERIENCE array in script.js -->
-      <div class="timeline" id="experience-list"></div>
+    <section class="beat beat--experience" id="beat-experience" aria-labelledby="exp-h">
+      <h2 id="exp-h">Where I've led, designed and shipped</h2>
+      <p>Open any role for the full scope, tools and results.</p>
+      <ol class="roles" id="roles"></ol>
     </section>
 
-    <!-- Skills -->
-    <section class="section" id="skills">
-      <div class="section__head reveal">
-        <span class="section__index">03</span>
-        <h2 class="section__title">Skills &amp; tools</h2>
-      </div>
-      <div class="skills">
-        <article class="skill-group reveal">
-          <h3>AI / ML</h3>
-          <div class="tags">
-            <span>PyTorch</span><span>TensorFlow</span><span>LLM</span><span>vLLM</span>
-            <span>RAG</span><span>LoRA</span><span>Prompt Engineering</span>
-            <span>Agentic AI</span><span>Computer Vision</span><span>OpenCV</span><span>MLOps</span>
-          </div>
-        </article>
-        <article class="skill-group reveal">
-          <h3>Data &amp; Analytics</h3>
-          <div class="tags">
-            <span>Python</span><span>Pandas</span><span>NumPy</span><span>SQL</span>
-            <span>NoSQL</span><span>Big Data</span><span>Power BI</span>
-            <span>Tableau</span><span>Data Pipelines</span>
-          </div>
-        </article>
-        <article class="skill-group reveal">
-          <h3>Business Analysis</h3>
-          <div class="tags">
-            <span>SRS / URD</span><span>BPMN</span><span>DFD</span><span>Flowcharts</span>
-            <span>Use Cases</span><span>User Stories</span><span>UAT</span>
-          </div>
-        </article>
-        <article class="skill-group reveal">
-          <h3>Engineering &amp; Tools</h3>
-          <div class="tags">
-            <span>FastAPI</span><span>REST API</span><span>Docker</span><span>Nginx</span>
-            <span>n8n</span><span>Git</span><span>Jira</span><span>Figma</span>
-            <span>ClickUp</span><span>Draw.io</span>
-          </div>
-        </article>
+    <section class="beat beat--work" id="beat-work" aria-labelledby="work-h">
+      <h2 id="work-h">Projects that run outside the notebook</h2>
+      <p>From port safety cameras to desktop agents, these are the builds I'm proudest of.</p>
+      <ul class="projects">
+        <li><a href="https://github.com/Namdevv/claude-mouse-mcp" target="_blank" rel="noopener"><strong>claude-mouse-mcp</strong><span>MCP server that lets Claude see the screen and drive mouse and keyboard on Windows.</span></a></li>
+        <li><a href="https://github.com/Namdevv/finos_hotel" target="_blank" rel="noopener"><strong>finos_hotel</strong><span>Turns handwritten hotel ledgers into a web management system with OCR and an LLM.</span></a></li>
+        <li><a href="https://github.com/Namdevv" target="_blank" rel="noopener"><strong>Hazard Detection</strong><span>Real-time YOLOv8 and RAG system for container-yard safety at a maritime port.</span></a></li>
+        <li><a href="https://github.com/Namdevv" target="_blank" rel="noopener"><strong>Traffic Sign Recognition</strong><span>LoRA-generated training data for rare signs. Second prize, university research award.</span></a></li>
+        <li><a href="https://github.com/Namdevv/FocusPals" target="_blank" rel="noopener"><strong>FocusPals</strong><span>Pomodoro timer with an AI agent companion that keeps you on task.</span></a></li>
+        <li><a href="https://github.com/Namdevv/Web-deploy-series" target="_blank" rel="noopener"><strong>Web Deploy Series</strong><span>Practical guide to shipping apps on a VPS with Nginx and HTTPS.</span></a></li>
+      </ul>
+      <a class="text-link" href="https://github.com/Namdevv?tab=repositories" target="_blank" rel="noopener">All 26 repositories on GitHub</a>
+    </section>
+
+    <section class="beat beat--skills" id="beat-skills" aria-labelledby="skills-h">
+      <h2 id="skills-h">One engineer across models, data and requirements</h2>
+      <dl class="skills">
+        <div><dt>AI and ML</dt><dd>PyTorch, TensorFlow, vLLM, RAG, LoRA, agentic AI, computer vision, OpenCV, MLOps</dd></div>
+        <div><dt>Data</dt><dd>Python, Pandas, NumPy, SQL, NoSQL, Big Data, data pipelines, Power BI, Tableau</dd></div>
+        <div><dt>Analysis</dt><dd>SRS and URD, BPMN, DFD, use cases, user stories, UAT</dd></div>
+        <div><dt>Engineering</dt><dd>FastAPI, REST, Docker, Nginx, n8n, Git, Jira, Figma</dd></div>
+      </dl>
+      <div class="creds">
+        <p><strong>FPT University, Ho Chi Minh City</strong><span>B.E. in Information Technology, Artificial Intelligence major</span></p>
+        <p><strong>Certifications</strong><span>Project Management (UC Irvine), Big Data (UC San Diego), AI Enterprise Workflow (IBM)</span></p>
       </div>
     </section>
 
-    <!-- Projects -->
-    <section class="section" id="projects">
-      <div class="section__head reveal">
-        <span class="section__index">04</span>
-        <h2 class="section__title">Featured projects</h2>
+    <section class="beat beat--contact" id="beat-contact" aria-labelledby="contact-h">
+      <h2 id="contact-h">Have an AI system to build?</h2>
+      <p>I'm open to AI engineering and architecture roles, collaborations and hard problems. Email is the fastest way to reach me.</p>
+      <div class="contact-actions">
+        <a class="btn btn--solid btn--lg" href="mailto:tranbacnam.2412@gmail.com">tranbacnam.2412@gmail.com</a>
+        <button class="btn btn--ghost btn--lg" type="button" data-open="contact-dialog">More ways to reach me</button>
       </div>
-      <div class="projects">
-
-        <a class="project reveal" href="https://github.com/Namdevv/claude-mouse-mcp" target="_blank" rel="noopener">
-          <div class="project__top">
-            <span class="project__icon">🖱️</span>
-            <span class="project__arrow" aria-hidden="true">↗</span>
-          </div>
-          <h3>claude-mouse-mcp</h3>
-          <p>An MCP server that lets Claude see the screen and control mouse &amp; keyboard on Windows — agentic desktop automation.</p>
-          <div class="tags tags--sm"><span>Python</span><span>MCP</span><span>Agentic AI</span></div>
-        </a>
-
-        <a class="project reveal" href="https://github.com/Namdevv/finos_hotel" target="_blank" rel="noopener">
-          <div class="project__top">
-            <span class="project__icon">🏨</span>
-            <span class="project__arrow" aria-hidden="true">↗</span>
-          </div>
-          <h3>finos_hotel</h3>
-          <p>Digitizes handwritten hotel ledgers into a clean web-based management system using OCR and AI.</p>
-          <div class="tags tags--sm"><span>OCR</span><span>LLM</span><span>Web</span></div>
-        </a>
-
-        <a class="project reveal" href="https://github.com/Namdevv" target="_blank" rel="noopener">
-          <div class="project__top">
-            <span class="project__icon">⚠️</span>
-            <span class="project__arrow" aria-hidden="true">↗</span>
-          </div>
-          <h3>Hazard Detection</h3>
-          <p>Real-time CV system spotting dangerous items for industrial safety monitoring at a maritime port — shipped end to end.</p>
-          <div class="tags tags--sm"><span>YOLO</span><span>OpenCV</span><span>Real-time</span></div>
-        </a>
-
-        <a class="project reveal" href="https://github.com/Namdevv" target="_blank" rel="noopener">
-          <div class="project__top">
-            <span class="project__icon">🚦</span>
-            <span class="project__arrow" aria-hidden="true">↗</span>
-          </div>
-          <h3>Traffic Sign Recognition</h3>
-          <p>Fine-tuned recognition with LoRA on large datasets — 2nd Prize at a university scientific research competition.</p>
-          <div class="tags tags--sm"><span>LoRA</span><span>Deep Learning</span><span>Award 🏆</span></div>
-        </a>
-
-        <a class="project reveal" href="https://github.com/Namdevv/FocusPals" target="_blank" rel="noopener">
-          <div class="project__top">
-            <span class="project__icon">🐾</span>
-            <span class="project__arrow" aria-hidden="true">↗</span>
-          </div>
-          <h3>FocusPals</h3>
-          <p>A Pomodoro timer with an AI agent pet that keeps you company and on task while you work.</p>
-          <div class="tags tags--sm"><span>AI Agent</span><span>App</span></div>
-        </a>
-
-        <a class="project reveal" href="https://github.com/Namdevv/Web-deploy-series" target="_blank" rel="noopener">
-          <div class="project__top">
-            <span class="project__icon">🚀</span>
-            <span class="project__arrow" aria-hidden="true">↗</span>
-          </div>
-          <h3>Web Deploy Series</h3>
-          <p>A practical guide to deploying apps on a VPS with Nginx and HTTPS — from zero to production.</p>
-          <div class="tags tags--sm"><span>Nginx</span><span>DevOps</span><span>VPS</span></div>
-        </a>
-
-      </div>
-      <div class="projects__more reveal">
-        <a href="https://github.com/Namdevv?tab=repositories" target="_blank" rel="noopener" class="btn btn--ghost">
-          See all 26 repositories <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- Education & Certifications -->
-    <section class="section" id="education">
-      <div class="section__head reveal">
-        <span class="section__index">05</span>
-        <h2 class="section__title">Education &amp; certifications</h2>
-      </div>
-      <div class="edu">
-        <article class="edu__card reveal">
-          <span class="edu__icon">🎓</span>
-          <h3>FPT University, HCM</h3>
-          <p class="edu__sub">B.E. in Information Technology — Artificial Intelligence major</p>
-        </article>
-        <article class="edu__card reveal">
-          <span class="edu__icon">📜</span>
-          <h3>Certifications</h3>
-          <ul class="edu__list">
-            <li>Project Management Principles &amp; Practices — <em>UC Irvine</em></li>
-            <li>Big Data — <em>UC San Diego</em></li>
-            <li>AI Enterprise Workflow — <em>IBM</em></li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <!-- Contact -->
-    <section class="section section--contact" id="contact">
-      <div class="contact reveal">
-        <span class="section__index">06</span>
-        <h2 class="contact__title">Let's build something <span class="grad-text">intelligent</span>.</h2>
-        <p class="contact__lead">
-          Open to AI / ML roles, collaborations, and interesting problems.
-          The fastest way to reach me is email.
-        </p>
-        <a href="mailto:tranbacnam.2412@gmail.com" class="btn btn--primary btn--lg">
-          tranbacnam.2412@gmail.com
-        </a>
-        <div class="contact__links">
-          <a href="https://github.com/Namdevv" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://viblo.asia/u/namtran09" target="_blank" rel="noopener">Viblo</a>
-          <a href="tel:+84946744287">+84 946 744 287</a>
-        </div>
-      </div>
+      <p class="fine">&copy; <span id="year">2026</span> Tran Bac Nam</p>
     </section>
   </main>
 
-  <!-- Project detail modal (filled by script.js) -->
-  <div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal__backdrop" data-close></div>
-    <div class="modal__panel" role="document">
-      <button class="modal__close" id="modal-close" aria-label="Close" data-close>×</button>
-      <div class="modal__inner" id="modal-inner"><!-- injected --></div>
-    </div>
-  </div>
+  <div class="track" id="track" aria-hidden="true"></div>
 
-  <footer class="footer">
-    <p>© <span id="year"></span> Tran Bac Nam · Built with care &amp; a lot of coffee ☕</p>
-  </footer>
+  <!-- Dialogs -->
+  <dialog class="sheet" id="role-dialog" aria-labelledby="role-title">
+    <form method="dialog"><button class="sheet__close" aria-label="Close">Close</button></form>
+    <div id="role-body"></div>
+  </dialog>
 
-  <!-- Data first, then interactions -->
+  <dialog class="sheet sheet--narrow" id="contact-dialog" aria-labelledby="contact-title">
+    <form method="dialog"><button class="sheet__close" aria-label="Close">Close</button></form>
+    <h2 id="contact-title">Get in touch</h2>
+    <p>Open to AI engineering and architecture roles, and to collaborations on applied AI.</p>
+    <ul class="contact-list">
+      <li><span>Email</span><a href="mailto:tranbacnam.2412@gmail.com">tranbacnam.2412@gmail.com</a></li>
+      <li><span>Phone</span><a href="tel:+84946744287">+84 946 744 287</a></li>
+      <li><span>GitHub</span><a href="https://github.com/Namdevv" target="_blank" rel="noopener">github.com/Namdevv</a></li>
+      <li><span>Writing</span><a href="https://viblo.asia/u/namtran09" target="_blank" rel="noopener">viblo.asia/u/namtran09</a></li>
+      <li><span>Based in</span>Ho Chi Minh City, Vietnam</li>
+    </ul>
+  </dialog>
+
   <script src="js/data.js"></script>
-  <script src="js/main.js"></script>
-
-  <!-- 3D intro: if Three.js fails to load, drop the lock after 9s -->
-  <script>
-    window.__introFallback = setTimeout(function () {
-      document.documentElement.classList.remove("intro-lock");
-      var i = document.getElementById("intro");
-      if (i) i.classList.add("intro--gone");
-    }, 9000);
-  </script>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
-  <script type="module" src="js/profile-scene.js?v=20260704-wow-1"></script>
-  <script type="module" src="js/scene.js?v=20260704-orbit-2"></script>
+  <script src="app.js"></script>
 </body>
 </html>
